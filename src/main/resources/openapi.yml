@@ -1,0 +1,388 @@
+openapi: 3.0.3
+info:
+  title: Yanki Service API
+  description: Microservicio de gestión del monedero móvil Yanki
+  version: 1.0.0
+
+servers:
+  - url: /api
+
+tags:
+  - name: YankiWallets
+    description: Operaciones del monedero móvil Yanki
+
+paths:
+  /yanki-wallets:
+    post:
+      tags:
+        - YankiWallets
+      summary: Create Yanki wallet
+      operationId: createYankiWallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YankiWalletRequest'
+      responses:
+        '201':
+          description: Yanki wallet created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiWalletResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - YankiWallets
+      summary: Find all Yanki wallets
+      operationId: findAllYankiWallets
+      responses:
+        '200':
+          description: List of Yanki wallets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/YankiWalletResponse'
+
+  /yanki-wallets/{id}:
+    get:
+      tags:
+        - YankiWallets
+      summary: Find Yanki wallet by id
+      operationId: findYankiWalletById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Yanki wallet found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiWalletResponse'
+        '404':
+          description: Yanki wallet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - YankiWallets
+      summary: Update Yanki wallet
+      operationId: updateYankiWallet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YankiWalletRequest'
+      responses:
+        '200':
+          description: Yanki wallet updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiWalletResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Yanki wallet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - YankiWallets
+      summary: Delete Yanki wallet
+      operationId: deleteYankiWallet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Yanki wallet deleted
+        '404':
+          description: Yanki wallet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /yanki-wallets/phone/{phoneNumber}:
+    get:
+      tags:
+        - YankiWallets
+      summary: Find Yanki wallet by phone number
+      operationId: findYankiWalletByPhoneNumber
+      parameters:
+        - name: phoneNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Yanki wallet found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiWalletResponse'
+        '404':
+          description: Yanki wallet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /yanki-wallets/{id}/link-debit-card:
+    post:
+      tags:
+        - YankiWallets
+      summary: Link debit card to Yanki wallet
+      operationId: linkDebitCard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkDebitCardRequest'
+      responses:
+        '200':
+          description: Debit card linked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiWalletResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Yanki wallet or debit card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /yanki-wallets/payments:
+    post:
+      tags:
+        - YankiWallets
+      summary: Send payment to another Yanki wallet by phone number
+      operationId: sendPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YankiPaymentRequest'
+      responses:
+        '200':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/YankiPaymentResponse'
+        '400':
+          description: Invalid request or insufficient balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Wallet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    YankiWalletRequest:
+      type: object
+      required:
+        - documentType
+        - documentNumber
+        - phoneNumber
+        - imei
+        - email
+      properties:
+        documentType:
+          type: string
+          enum: [DNI, CEX, PASSPORT]
+          example: DNI
+        documentNumber:
+          type: string
+          example: "87654321"
+        phoneNumber:
+          type: string
+          example: "987654321"
+        imei:
+          type: string
+          example: "359881234567890"
+        email:
+          type: string
+          format: email
+          example: "franco@example.com"
+
+    YankiWalletResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "6804655f2a4b3c001f12ab34"
+        documentType:
+          type: string
+          example: DNI
+        documentNumber:
+          type: string
+          example: "87654321"
+        phoneNumber:
+          type: string
+          example: "987654321"
+        imei:
+          type: string
+          example: "359881234567890"
+        email:
+          type: string
+          example: "franco@example.com"
+        balance:
+          type: number
+          format: double
+          example: 150.0
+        status:
+          type: string
+          example: ACTIVE
+        linkedToDebitCard:
+          type: boolean
+          example: true
+        linkedDebitCardNumber:
+          type: string
+          example: "4500123412341234"
+        linkedAccountId:
+          type: string
+          example: "6804666f2a4b3c001f12ab99"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-04-20T01:00:00Z"
+
+    LinkDebitCardRequest:
+      type: object
+      required:
+        - debitCardNumber
+        #- accountId
+      properties:
+        debitCardNumber:
+          type: string
+          example: "4500123412341234"
+       # accountId:
+        #  type: string
+         # example: "6804666f2a4b3c001f12ab99"
+
+    YankiPaymentRequest:
+      type: object
+      required:
+        - sourcePhoneNumber
+        - targetPhoneNumber
+        - amount
+      properties:
+        sourcePhoneNumber:
+          type: string
+          minLength: 9
+          maxLength: 9
+          pattern: '^[0-9]{9}$'
+          example: "987654321"
+        targetPhoneNumber:
+          type: string
+          minLength: 9
+          maxLength: 9
+          pattern: '^[0-9]{9}$'
+          example: "912345678"
+        amount:
+          type: number
+          format: double
+          minimum: 0.1
+          exclusiveMinimum: true
+          example: 25.5
+
+    YankiPaymentResponse:
+      type: object
+      properties:
+        transactionId:
+          type: string
+          example: "6804777f2a4b3c001f12ac77"
+        sourcePhoneNumber:
+          type: string
+          example: "987654321"
+        targetPhoneNumber:
+          type: string
+          example: "912345678"
+        amount:
+          type: number
+          format: double
+          example: 25.5
+        status:
+          type: string
+          example: SUCCESS
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-04-20T01:10:00Z"
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: "Not Found"
+        message:
+          type: string
+          example: "Transaction not found with id: 123"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-04-16T10:00:00Z"
+        path:
+          type: string
+          example: "/api/transactions/123"
